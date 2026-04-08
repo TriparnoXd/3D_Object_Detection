@@ -1,130 +1,161 @@
+<div align="center">
+
 # YOLO11 3D Object Detection
 
-<img width="1280" alt="Screenshot 2025-03-16 at 09 58 12" src="https://github.com/user-attachments/assets/a70280e0-653a-4948-b61b-d125f31dbf69" />
+<p>
+  <em>Real-time 3D perception — from pixels to spatial intelligence</em>
+</p>
 
-[![Python](https://img.shields.io/badge/Python-3.8%2B-blue.svg)](https://www.python.org/)
-[![OpenCV](https://img.shields.io/badge/OpenCV-4.x-green.svg)](https://opencv.org/)
-[![PyTorch](https://img.shields.io/badge/PyTorch-2.0%2B-orange.svg)](https://pytorch.org/)
-[![Ultralytics](https://img.shields.io/badge/Ultralytics-YOLO-red.svg)](https://ultralytics.com/)
-[![License](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+<img width="100%" src="https://github.com/user-attachments/assets/a70280e0-653a-4948-b61b-d125f31dbf69" />
 
-A computer vision application that uses YOLOv8 object detection with depth estimation to create 3D bounding boxes around detected objects in real-time video. The system projects 2D detections into 3D space using depth information and visualizes objects in a Bird's Eye View (BEV).
+</div>
 
-This project was inspired by and builds upon [Nicolai Nielsen's](https://www.youtube.com/watch?v=wAKmKsZ9PSw) YouTube tutorials.
+<div align="center">
 
+![Python](https://img.shields.io/badge/Python-3.8%2B-306998?style=flat-square&logo=python&logoColor=ffd43b)
+![OpenCV](https://img.shields.io/badge/OpenCV-4.x-5C3EE8?style=flat-square&logo=opencv&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-2.0%2B-EE4C2C?style=flat-square&logo=pytorch&logoColor=white)
+![Ultralytics](https://img.shields.io/badge/Ultralytics-YOLO-F5F5F5?style=flat-square&logo=ultralytics&logoColor=black)
+![License](https://img.shields.io/badge/License-MIT-4CAF50?style=flat-square)
 
-## Features
+</div>
 
-- 🚀 Real-time object detection using YOLOv8
-- 📏 Depth estimation using Depth Anything v2
-- 📦 3D bounding box estimation
-- 🐦 Bird's Eye View (BEV) visualization
-- 🔄 Object tracking across frames
-- 🎛️ Performance optimization with frame skipping and downsampling
-- 📝 Detailed visualization of detection results
+---
 
-## Requirements
+## What is this?
 
-- Python 3.8+
-- PyTorch
-- OpenCV
-- Ultralytics YOLO
-- NumPy
-- PIL
+A computer vision application that uses YOLOv11 for object detection, Depth Anything v2 for depth estimation, and projects 2D detections into **real 3D space** — visualizing objects as oriented bounding boxes in a Bird's Eye View (BEV).
 
-## Installation
+Built upon the excellent tutorials of [Nicolai Nielsen](https://www.youtube.com/watch?v=wAKmKsZ9PSw).
 
-1. Clone this repository:
+---
+
+## Key Capabilities
+
+| Capability | Detail |
+|---|---|
+| **Real-time Detection** | YOLOv11 running at native speed |
+| **Monocular Depth** | Depth Anything v2 — no LiDAR required |
+| **3D Bounding Boxes** | Full 6-DoF oriented boxes in world space |
+| **Bird's Eye View** | Top-down spatial visualization |
+| **Multi-object Tracking** | Objects tracked across frames |
+| **Tunable Performance** | Frame skipping, resolution scaling, depth caching |
+
+---
+
+## Quick Start
+
 ```bash
+# Clone the repo
 git clone https://github.com/pakagronglb/yolo11-3d-object-detection.git
 cd yolo11-3d-object-detection
-```
 
-2. Create and activate a virtual environment:
-```bash
+# Create a virtual environment
 python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-```
+# Windows
+venv\Scripts\activate
+# macOS / Linux
+source venv/bin/activate
 
-3. Install the required packages:
-```bash
+# Install dependencies
 pip install -r requirements.txt
-```
-
-4. Install PyTorch (see [PyTorch website](https://pytorch.org/get-started/locally/) for options specific to your system):
-```bash
 pip install torch torchvision
 ```
 
-## Usage
-
-Run the application with:
+### Run
 
 ```bash
-python run.py --source 0  # Use webcam
-# or
-python run.py --source path/to/video.mp4  # Use video file
+python run.py --source 0                # webcam
+python run.py --source video.mp4       # video file
 ```
 
-### Command-line Options
-
-- `--source`: Input source (0 for webcam, or path to video file)
-- `--output`: Output video path (default: output.mp4)
-- `--device`: Device to run models on ('cpu', 'cuda', 'mps')
-- `--model`: YOLO model size ('nano', 'small', 'medium', 'large', 'extra_large')
-- `--conf`: Confidence threshold for detections (default: 0.25)
-- `--skip`: Frame skip value (process 1 out of N+1 frames for speed)
-- `--scale`: Processing scale factor (smaller = faster, but less accurate)
-- `--depth_scale`: Scale factor for depth estimation (smaller = faster)
-
-### Performance Optimization
-
-For better performance on less powerful hardware:
+### Tune Performance
 
 ```bash
+# Lower-end hardware
 python run.py --device cpu --skip 2 --scale 0.5 --depth_scale 0.3
 ```
+
+---
+
+## Command-line Options
+
+| Flag | Default | Description |
+|---|---|---|
+| `--source` | `0` | Input source — `0` for webcam, or path to video |
+| `--output` | `output.mp4` | Output video path |
+| `--device` | `cpu` | Device — `cpu`, `cuda`, or `mps` |
+| `--model` | `medium` | YOLO size — `nano`, `small`, `medium`, `large`, `extra_large` |
+| `--conf` | `0.25` | Confidence threshold |
+| `--skip` | `0` | Frame skip value |
+| `--scale` | `1.0` | Processing scale (smaller = faster) |
+| `--depth_scale` | `1.0` | Depth estimation scale |
+
+---
+
+## How It Works
+
+```
+[Video Frame]
+    │
+    ▼
+┌──────────────┐     ┌───────────────┐
+│  YOLOv11     │     │ Depth Anything│
+│  Object      │     │  v2           │
+│  Detection   │     │ Depth Map     │
+└──────┬───────┘     └───────┬───────┘
+       │                     │
+       └────────┬────────────┘
+                ▼
+        ┌─────────────┐
+        │  3D Box     │
+        │  Projection │
+        └──────┬──────┘
+               │
+    ┌──────────┴──────────┐
+    ▼                     ▼
+┌────────┐         ┌────────────┐
+│  RGB   │         │ Bird's Eye │
+│  View  │         │   View    │
+└────────┘         └────────────┘
+```
+
+**1. Detect** — YOLOv11 identifies objects per frame
+**2. Estimate Depth** — Depth Anything v2 generates a dense depth map
+**3. Project** — 2D boxes are lifted into 3D using camera intrinsics
+**4. Track** — Objects associated across frames with tracking
+**5. Visualize** — 3D boxes overlaid on RGB + BEV top-down view
+
+---
 
 ## Project Structure
 
 ```
-├── run.py                  # Main application
-├── detection_model.py      # YOLO object detection model
-├── depth_model.py          # Depth estimation model
-├── bbox3d_utils.py         # 3D bounding box utilities
-├── requirements.txt        # Required packages
-└── README.md               # This file
+.
+├── run.py              # Application entry point
+├── detection_model.py  # YOLO wrapper
+├── depth_model.py      # Depth Anything v2 wrapper
+├── bbox3d_utils.py     # 3D box geometry & projection
+└── requirements.txt   # Python dependencies
 ```
 
-## How It Works
+---
 
-1. **Object Detection**: YOLOv8 detects objects in each video frame
-2. **Depth Estimation**: A depth map is generated for the frame
-3. **3D Estimation**: Depth information is used to project 2D boxes into 3D space
-4. **Tracking**: Objects are tracked across frames (optional)
-5. **Visualization**: Results are displayed with 3D boxes and Bird's Eye View
+## Performance Tips
 
-## Key Features Explained
+- **Frame Skipping** — Set `--skip 2` to process 1-in-3 frames, dramatically increasing FPS
+- **Resolution Scaling** — `--scale 0.5` halves resolution in both dimensions (4× faster)
+- **Depth Caching** — The pipeline caches depth maps for similar frames automatically
+- **Device** — Use `--device cuda` on a GPU for the best throughput
 
-### Bird's Eye View (BEV)
-
-The BEV provides a top-down perspective of detected objects, showing their relative positions and distances. This is particularly useful for applications like autonomous driving or surveillance.
-
-### Depth Estimation
-
-The system uses the Depth Anything v2 model to estimate depth in monocular images. This depth information is crucial for placing objects in 3D space without requiring specialized hardware like LiDAR or stereo cameras.
-
-### Performance Optimizations
-
-- **Frame Skipping**: Process only a subset of frames for higher FPS
-- **Resolution Scaling**: Downscale frames for faster processing
-- **Depth Map Caching**: Cache depth maps for similar frames to reduce computation
-- **Selective Processing**: Advanced object tracking reduces the need for detection on every frame
+---
 
 ## Credits
 
-This project was inspired by and builds upon the work of [Nicolai Nielsen](https://www.youtube.com/watch?v=wAKmKsZ9PSw) and his excellent YouTube tutorials on computer vision and object detection.
+Inspired by the computer vision tutorials of [Nicolai Nielsen](https://www.youtube.com/watch?v=wAKmKsZ9PSw).
+
+---
 
 ## License
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+MIT — see [LICENSE](LICENSE) for details.
